@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // An admin has either the `admin` custom claim, or a record at /admins/{their user UID}.
+    function isAdmin() {
+      return request.auth != null
+        && (request.auth.token.admin == true
+            || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // The only fields a public plot record may hold. Buyer details and pricing are deliberately
+    // absent, so they cannot end up public by mistake.
+    function plotFields() {
+      return ['id', 'plotNumber', 'block', 'zoneType', 'status', 'dimensions', 'builtUpArea',
+              'recommendedConfig', 'facingRoadWidth', 'facingDirection', 'sides', 'coordinates',
+              'updatedAt'];
+    }
+
+    function validStatus() {
+      return request.resource.data.status in ['Available', 'Sold', 'Registry Done', 'Sample'];
+    }
+
+    // Admin records are created by hand in the Firebase console; the app can never write them.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /townships/{townshipId}/plots/{plotId} {
+      allow read: if true;
+      allow create: if isAdmin() && validStatus()
+        && request.resource.data.keys().hasOnly(plotFields());
+      // Checks only the fields being changed, so an older record can still be edited.
+      allow update: if isAdmin() && validStatus()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(plotFields());
+      allow delete: if isAdmin();
+    }
+
+    // Gallery records and thumbnails: anyone can view, admins can change.
+    match /townships/{townshipId}/gallery/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Full-size gallery photos, loaded only when someone opens one.
+    match /townships/{townshipId}/galleryFull/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Buyer name and booking reference: admins only.
+    match /townships/{townshipId}/plotPrivate/{plotId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

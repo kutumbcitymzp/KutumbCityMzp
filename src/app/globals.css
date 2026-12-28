@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* The page is one full-screen map: no page scrolling or pull-to-refresh while panning it. */
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Frosted controls and panels over the map */
+.glass-pill {
+  background: rgba(24, 28, 34, 0.84);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  transition: background 0.25s, border-color 0.25s;
+}
+.glass-pill:hover {
+  background: rgba(34, 40, 48, 0.92);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.glass-panel {
+  background: rgba(18, 22, 28, 0.9);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* Nearby place labels on the map. Clicks pass through to the plots underneath. */
+.nearby-place {
+  pointer-events: none;
+}
+.nearby-place-pin {
+  display: block;
+  height: 34px;
+  width: 26px;
+}
+.nearby-place-label {
+  position: absolute;
+  left: 30px;
+  top: 0;
+  width: max-content;
+  max-width: 220px;
+  color: rgba(235, 235, 235, 0.82);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+.nearby-place-hi {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.nearby-place-road .nearby-place-label {
+  position: static;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Zoomed far out the names would pile up, so only the pins remain. */
+.map-far .nearby-place-label {
+  display: none;
+}
+@media (max-width: 639px) {
+  .nearby-place-pin {
+    transform: scale(0.8);
+    transform-origin: bottom center;
+  }
+  .nearby-place-label {
+    left: 24px;
+    top: 6px;
+    max-width: 130px;
+    font-size: 11px;
+  }
+  .nearby-place-hi {
+    display: none;
+  }
+  .nearby-place-road .nearby-place-label {
+    font-size: 10px;
+  }
+  /* Keeps the map credits on one small line under the phone controls. */
+  .maplibregl-ctrl-bottom-left .maplibregl-ctrl {
+    margin: 0 0 2px 4px;
+  }
+  .maplibregl-ctrl-attrib {
+    font-size: 9px;
+  }
+}
+
+/* Two overlaid range inputs forming one dual-handle slider */
+.dual-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  height: 22px;
+  width: 22px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid #a3e635;
+  cursor: grab;
+}
+.dual-range::-moz-range-thumb {
+  pointer-events: auto;
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid #a3e635;
+  cursor: grab;
+}
